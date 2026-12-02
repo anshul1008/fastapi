@@ -61,6 +61,8 @@ async def create_todo(db: db_dependency, todo_request: TodoRequest, user: user_d
     todo_model = Todos(**todo_request.model_dump(), owner_id=user.get('user_id'))
     db.add(todo_model)
     db.commit()
+    db.refresh(todo_model)   # loads the generated id, etc.
+    return todo_model
 
 @router.put('/todo/{todo_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def update_todo(db: db_dependency, todo_request: TodoRequest, user:user_dependency, todo_id: int=Path(gt=0)):
